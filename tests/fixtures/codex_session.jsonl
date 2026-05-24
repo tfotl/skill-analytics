@@ -1,0 +1,6 @@
+{"timestamp":"2026-05-20T10:00:00.000Z","type":"session_meta","payload":{"id":"test-codex-001","cwd":"c:\\Work Projects\\test","cli_version":"0.133.0"}}
+{"timestamp":"2026-05-20T10:00:05.000Z","type":"event_msg","payload":{"type":"user_message","message":"帮我重构代码"}}
+{"timestamp":"2026-05-20T10:00:10.000Z","type":"response_item","payload":{"type":"function_call","name":"shell_command","arguments":"{\"command\":\"Get-Content -LiteralPath \\\"C:/Users/shike/.codex/skills/brainstorming/SKILL.md\\\" -Encoding UTF8\",\"workdir\":\"c:/Work Projects/test\",\"timeout_ms\":10000}","call_id":"call_001"}}
+{"timestamp":"2026-05-20T10:00:15.000Z","type":"event_msg","payload":{"type":"agent_message","message":"我正在使用 `superpowers:writing-plans` 来规划","phase":"commentary"}}
+{"timestamp":"2026-05-20T10:00:20.000Z","type":"response_item","payload":{"type":"function_call","name":"shell_command","arguments":"{\"command\":\"cat \\\"/home/user/.codex/skills/design-patterns/SKILL.md\\\"\",\"workdir\":\"c:/Work Projects/test\",\"timeout_ms\":10000}","call_id":"call_002"}}
+{"timestamp":"2026-05-20T10:00:25.000Z","type":"response_item","payload":{"type":"function_call","name":"shell_command","arguments":"{\"command\":\"npm install express\",\"workdir\":\"c:/Work Projects/test\",\"timeout_ms\":60000}","call_id":"call_003"}}

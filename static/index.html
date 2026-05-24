@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skill Analytics</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+</head>
+<body>
+    <h1>Skill Analytics</h1>
+    <p class="subtitle">AI 工具 Skill 使用情况分析 — Claude Code / Cursor / Codex</p>
+
+    <div class="toolbar">
+        <button class="btn btn-refresh" onclick="refresh()">刷新数据</button>
+    </div>
+
+    <div class="overview">
+        <div class="card"><div class="label">总调用次数</div><div class="value" id="total-events">-</div></div>
+        <div class="card"><div class="label">已使用 Skill</div><div class="value" id="skills-used">-</div></div>
+        <div class="card"><div class="label">已安装 Skill</div><div class="value" id="skills-installed">-</div></div>
+        <div class="card"><div class="label">未使用 Skill</div><div class="value" id="skills-unused">-</div></div>
+        <div class="card"><div class="label">涉及项目</div><div class="value" id="total-projects">-</div></div>
+    </div>
+
+    <div class="section">
+        <h2>调用趋势</h2>
+        <div class="chart-container">
+            <canvas id="timeline-chart"></canvas>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Skill 使用排行</h2>
+        <table>
+            <thead><tr><th>Skill</th><th>调用次数</th><th>首次使用</th><th>最后使用</th><th>来源</th><th>操作</th></tr></thead>
+            <tbody id="skills-body"><tr><td colspan="6" class="loading">加载中...</td></tr></tbody>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>项目维度统计</h2>
+        <table>
+            <thead><tr><th>项目</th><th>Skill 调用次数</th></tr></thead>
+            <tbody id="projects-body"></tbody>
+        </table>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
