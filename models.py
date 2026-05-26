@@ -7,6 +7,8 @@ class ToolSource(str, Enum):
     CLAUDE_CODE = "claude_code"
     CURSOR = "cursor"
     CODEX = "codex"
+    TRAE = "trae"
+    GEMINI = "gemini"
 
 
 @dataclass

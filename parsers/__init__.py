@@ -5,4 +5,6 @@ def get_all_parsers() -> list[BaseParser]:
     from parsers.claude_code import ClaudeCodeParser
     from parsers.cursor import CursorParser
     from parsers.codex import CodexParser
-    return [ClaudeCodeParser(), CursorParser(), CodexParser()]
+    from parsers.gemini import GeminiParser
+    from parsers.trae import TraeParser
+    return [ClaudeCodeParser(), CursorParser(), CodexParser(), GeminiParser(), TraeParser()]

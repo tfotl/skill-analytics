@@ -47,6 +47,16 @@ class CursorParser(BaseParser):
         return results
 
     def parse_file(self, file_path: Path, project: str) -> list[SkillEvent]:
+        # 用文件修改时间作为回退时间戳
+        try:
+            fallback_ts = file_path.stat().st_mtime
+        except OSError:
+            fallback_ts = 0
+        fallback_ts_str = ""
+        if fallback_ts:
+            from datetime import datetime, timezone
+            fallback_ts_str = datetime.fromtimestamp(fallback_ts, tz=timezone.utc).isoformat()
+
         events = []
         try:
             with open(file_path, "rb") as f:
@@ -75,7 +85,7 @@ class CursorParser(BaseParser):
                                 events.append(SkillEvent(
                                     skill_name=skill,
                                     source=ToolSource.CURSOR,
-                                    timestamp="",
+                                    timestamp=fallback_ts_str,
                                     project=project,
                                     session_id=file_path.stem,
                                 ))

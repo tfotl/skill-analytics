@@ -4,14 +4,25 @@ from pathlib import Path
 import orjson
 from parsers.base import BaseParser
 from models import SkillEvent, ToolSource
-from config import CODEX_SESSIONS_DIR
+from config import CODEX_SESSIONS_DIR, CACHE_DIR
 
 _SHELL_SKILL_PATTERNS = [
     re.compile(r"[\\/]\.codex[\\/]skills[\\/]([^\\/]+)[\\/]SKILL\.md", re.IGNORECASE),
     re.compile(r"[\\/]\.codex[\\/]plugins[\\/]cache[\\/].*?[\\/]skills[\\/]([^\\/]+)[\\/]SKILL\.md", re.IGNORECASE),
 ]
 
-_SKILL_REF_PATTERN = re.compile(r"`([a-zA-Z0-9_-]+(?::[a-zA-Z0-9_-]+)?)`")
+# 动态加载已知 skill 命名空间前缀，用于过滤 agent_message 中的误报
+# 用户可在 cache_data/skill_prefixes.txt 中添加自定义前缀
+_FALLBACK_PREFIXES = ("superpowers:", "gitnexus:", "rtk-", "vercel-", "context7:", "code-review:", "commit-commands:")
+_SKILL_REF_PATTERN = re.compile(r"`([a-zA-Z0-9_-]+:[a-zA-Z0-9_-]+)`")
+
+
+def _load_prefixes() -> tuple[str, ...]:
+    custom = CACHE_DIR / "skill_prefixes.txt"
+    if custom.exists():
+        extra = tuple(line.strip() for line in custom.read_text(encoding="utf-8").splitlines() if line.strip() and not line.startswith("#"))
+        return _FALLBACK_PREFIXES + extra
+    return _FALLBACK_PREFIXES
 
 
 def _extract_skill_from_command(args_str: str) -> str | None:
@@ -23,22 +34,18 @@ def _extract_skill_from_command(args_str: str) -> str | None:
 
 
 def _extract_skill_refs(text: str) -> list[str]:
-    return _SKILL_REF_PATTERN.findall(text)
+    refs = _SKILL_REF_PATTERN.findall(text)
+    return [r for r in refs if any(r.startswith(p) for p in _load_prefixes())]
 
 
 class CodexParser(BaseParser):
     def scan_sessions(self) -> list[tuple[Path, str]]:
         if not CODEX_SESSIONS_DIR.exists():
             return []
+        # 递归搜索所有 rollout-*.jsonl，兼容任意子目录层级
         results = []
-        for year_dir in CODEX_SESSIONS_DIR.iterdir():
-            if not year_dir.is_dir():
-                continue
-            for month_dir in year_dir.iterdir():
-                if not month_dir.is_dir():
-                    continue
-                for f in month_dir.glob("rollout-*.jsonl"):
-                    results.append((f, month_dir.name))
+        for f in CODEX_SESSIONS_DIR.rglob("rollout-*.jsonl"):
+            results.append((f, f.parent.name))
         return results
 
     def parse_file(self, file_path: Path, project: str) -> list[SkillEvent]:

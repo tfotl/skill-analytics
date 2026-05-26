@@ -9,10 +9,33 @@
 </head>
 <body>
     <h1>Skill Analytics</h1>
-    <p class="subtitle">AI 工具 Skill 使用情况分析 — Claude Code / Cursor / Codex</p>
+    <p class="subtitle">AI 工具 Skill 使用情况分析 — Claude Code / Cursor / Codex / Trae / Gemini</p>
 
     <div class="toolbar">
-        <button class="btn btn-refresh" onclick="refresh()">刷新数据</button>
+        <button class="btn btn-refresh" id="btn-refresh" onclick="refresh()">刷新数据</button>
+        <button class="btn btn-export" onclick="exportData('csv')">导出 CSV</button>
+        <button class="btn btn-export" onclick="exportData('json')">导出 JSON</button>
+        <span id="last-scan" class="last-scan"></span>
+    </div>
+
+    <div class="toolbar">
+        <input type="text" id="search-input" class="search-input" placeholder="搜索 Skill 名称..." oninput="filterSkills()">
+        <select id="filter-status" class="filter-select" onchange="filterSkills()">
+            <option value="all">全部</option>
+            <option value="used">已使用</option>
+            <option value="unused">未使用</option>
+        </select>
+        <select id="filter-source" class="filter-select" onchange="filterSkills()">
+            <option value="all">所有来源</option>
+            <option value="claude_code">Claude Code</option>
+            <option value="cursor">Cursor</option>
+            <option value="codex">Codex</option>
+            <option value="trae">Trae</option>
+            <option value="gemini">Gemini</option>
+        </select>
+        <select id="filter-group" class="filter-select" onchange="filterSkills()">
+            <option value="all">所有分组</option>
+        </select>
     </div>
 
     <div class="overview">
@@ -21,6 +44,7 @@
         <div class="card"><div class="label">已安装 Skill</div><div class="value" id="skills-installed">-</div></div>
         <div class="card"><div class="label">未使用 Skill</div><div class="value" id="skills-unused">-</div></div>
         <div class="card"><div class="label">涉及项目</div><div class="value" id="total-projects">-</div></div>
+        <div class="card"><div class="label">采用率</div><div class="value" id="adoption-rate">-</div></div>
     </div>
 
     <div class="section">
@@ -31,10 +55,24 @@
     </div>
 
     <div class="section">
-        <h2>Skill 使用排行</h2>
+        <h2>跨工具重复安装 <span id="dedup-count" class="count-label"></span></h2>
+        <table id="dedup-table">
+            <thead><tr><th>Skill</th><th>安装次数</th><th>安装位置</th></tr></thead>
+            <tbody id="dedup-body"></tbody>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>Skill 使用排行 <span id="skills-count" class="count-label"></span></h2>
         <table>
-            <thead><tr><th>Skill</th><th>调用次数</th><th>首次使用</th><th>最后使用</th><th>来源</th><th>操作</th></tr></thead>
-            <tbody id="skills-body"><tr><td colspan="6" class="loading">加载中...</td></tr></tbody>
+            <thead><tr>
+                <th class="sortable" onclick="sortBy('name')">Skill ↕</th>
+                <th class="sortable" onclick="sortBy('total_calls')">调用次数 ↕</th>
+                <th class="sortable" onclick="sortBy('last_used')">最后使用 ↕</th>
+                <th>来源</th>
+                <th>操作</th>
+            </tr></thead>
+            <tbody id="skills-body"><tr><td colspan="5" class="loading">加载中...</td></tr></tbody>
         </table>
     </div>
 
@@ -44,6 +82,23 @@
             <thead><tr><th>项目</th><th>Skill 调用次数</th></tr></thead>
             <tbody id="projects-body"></tbody>
         </table>
+    </div>
+
+    <!-- Skill 详情弹窗 -->
+    <div id="detail-modal" class="modal" onclick="if(event.target===this)closeModal()">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title"></h2>
+                <button class="btn modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-stats" id="modal-stats"></div>
+                <div class="chart-container" style="margin-top:16px">
+                    <canvas id="detail-chart"></canvas>
+                </div>
+                <div id="modal-projects" style="margin-top:16px"></div>
+            </div>
+        </div>
     </div>
 
     <script src="/static/app.js"></script>
