@@ -27,4 +27,10 @@ GEMINI_SESSIONS_DIR = GEMINI_DIR / "antigravity" / "brain"
 GEMINI_IDE_SESSIONS_DIR = GEMINI_DIR / "antigravity-ide" / "brain"
 GEMINI_SKILLS_DIR = GEMINI_DIR / "skills"
 
+WINDSURF_DIR = HOME / ".codeium" / "windsurf"
+WINDSURF_SKILLS_DIR = WINDSURF_DIR / "skills"
+
+AGENTS_DIR = HOME / ".agents"
+AGENTS_SKILLS_DIR = AGENTS_DIR / "skills"
+
 CACHE_DIR = Path(__file__).parent / "cache_data"

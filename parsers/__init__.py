@@ -7,4 +7,5 @@ def get_all_parsers() -> list[BaseParser]:
     from parsers.codex import CodexParser
     from parsers.gemini import GeminiParser
     from parsers.trae import TraeParser
-    return [ClaudeCodeParser(), CursorParser(), CodexParser(), GeminiParser(), TraeParser()]
+    from parsers.windsurf import WindsurfParser
+    return [ClaudeCodeParser(), CursorParser(), CodexParser(), GeminiParser(), TraeParser(), WindsurfParser()]

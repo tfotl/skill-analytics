@@ -36,6 +36,8 @@ async function init() {
         populateGroups(skills);
         renderOverview(overview);
         renderTimeline(timeline);
+        renderSourceChart(skills);
+        renderStatusChart(overview);
         renderDedup(dedup);
         filterSkills();
         renderProjects(projects);
@@ -89,6 +91,67 @@ function renderTimeline(data) {
                 x: { ticks: { color: '#666' }, grid: { color: '#2a2d37' } },
                 y: { ticks: { color: '#666' }, grid: { color: '#2a2d37' }, beginAtZero: true },
             }
+        }
+    });
+}
+
+function renderSourceChart(skills) {
+    const sourceTotals = {};
+    skills.forEach(s => {
+        Object.entries(s.sources || {}).forEach(([k, v]) => {
+            sourceTotals[k] = (sourceTotals[k] || 0) + v;
+        });
+    });
+    const labels = Object.keys(sourceTotals);
+    const values = Object.values(sourceTotals);
+    const colors = {
+        claude_code: '#6fcf6f', cursor: '#6f9fcf', codex: '#cf6f6f',
+        trae: '#cf9f3f', gemini: '#3fcfcf', windsurf: '#9f6fcf',
+    };
+    const ctx = document.getElementById('source-chart').getContext('2d');
+    if (window._sourceChart) window._sourceChart.destroy();
+    if (labels.length === 0) return;
+    window._sourceChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels,
+            datasets: [{
+                data: values,
+                backgroundColor: labels.map(l => colors[l] || '#888'),
+                borderColor: '#1a1d27',
+                borderWidth: 2,
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom', labels: { color: '#888', padding: 12 } },
+            },
+        }
+    });
+}
+
+function renderStatusChart(overview) {
+    const used = overview.unique_skills_used || 0;
+    const unused = overview.unused_skills_count || 0;
+    const ctx = document.getElementById('status-chart').getContext('2d');
+    if (window._statusChart) window._statusChart.destroy();
+    window._statusChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['已使用', '未使用'],
+            datasets: [{
+                data: [used, unused],
+                backgroundColor: ['#6fcf6f', '#cf6f6f'],
+                borderColor: '#1a1d27',
+                borderWidth: 2,
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom', labels: { color: '#888', padding: 12 } },
+            },
         }
     });
 }
@@ -276,5 +339,21 @@ function exportData(format) {
 
 // 键盘关闭弹窗
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+// --- 批量操作 ---
+function batchMark(verdict) {
+    const v = loadVerdicts();
+    _allSkills.forEach(s => {
+        if (verdict === 'remove' && s.total_calls === 0) v[s.name] = 'remove';
+        if (verdict === 'keep' && s.total_calls > 0) v[s.name] = 'keep';
+    });
+    localStorage.setItem('skill-verdicts', JSON.stringify(v));
+    filterSkills();
+}
+
+function clearVerdicts() {
+    localStorage.removeItem('skill-verdicts');
+    filterSkills();
+}
 
 init();

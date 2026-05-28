@@ -1,0 +1,14 @@
+services:
+  skill-analytics:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - skill-cache:/app/cache_data
+      # 挂载 AI 工具日志目录（按需取消注释）
+      # - ~/.claude:/root/.claude:ro
+      # - ~/.cursor:/root/.cursor:ro
+      # - ~/.codex:/root/.codex:ro
+
+volumes:
+  skill-cache:

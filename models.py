@@ -9,6 +9,7 @@ class ToolSource(str, Enum):
     CODEX = "codex"
     TRAE = "trae"
     GEMINI = "gemini"
+    WINDSURF = "windsurf"
 
 
 @dataclass

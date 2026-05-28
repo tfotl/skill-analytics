@@ -9,7 +9,8 @@ from config import (
     CLAUDE_SKILLS_DIR, CLAUDE_PLUGINS_DIR,
     CURSOR_SKILLS_DIRS, CODEX_SKILLS_DIR,
     TRAE_SKILLS_DIR, TRAE_BUILTIN_SKILLS_DIR,
-    GEMINI_SKILLS_DIR,
+    GEMINI_SKILLS_DIR, WINDSURF_SKILLS_DIR,
+    AGENTS_SKILLS_DIR,
 )
 
 
@@ -145,6 +146,22 @@ def get_installed_skills() -> list[InstalledSkill]:
             if d.is_dir():
                 skills.append(InstalledSkill(
                     name=d.name, source=ToolSource.GEMINI, path=str(d)
+                ))
+
+    # Windsurf skills (symlinks to .agents/skills)
+    if WINDSURF_SKILLS_DIR.exists():
+        for d in WINDSURF_SKILLS_DIR.iterdir():
+            if d.is_dir():
+                skills.append(InstalledSkill(
+                    name=d.name, source=ToolSource.WINDSURF, path=str(d)
+                ))
+
+    # 共享 .agents/skills 目录
+    if AGENTS_SKILLS_DIR.exists():
+        for d in AGENTS_SKILLS_DIR.iterdir():
+            if d.is_dir():
+                skills.append(InstalledSkill(
+                    name=d.name, source=ToolSource.WINDSURF, path=str(d)
                 ))
 
     return skills

@@ -30,6 +30,20 @@ _events_cache: list[SkillEvent] | None = None
 _last_scan_time: str = ""
 
 
+def _filter_events_by_date(events: list[SkillEvent], date_from: str | None, date_to: str | None) -> list[SkillEvent]:
+    if not date_from and not date_to:
+        return events
+    filtered = []
+    for e in events:
+        day = e.timestamp[:10] if e.timestamp else ""
+        if date_from and day < date_from:
+            continue
+        if date_to and day > date_to:
+            continue
+        filtered.append(e)
+    return filtered
+
+
 def _get_events(force: bool = False) -> list[SkillEvent]:
     global _events_cache, _last_scan_time
     if force:
@@ -76,9 +90,14 @@ def api_overview():
 
 
 @app.get("/api/skills")
-def api_skills():
+def api_skills(
+    date_from: str | None = None,
+    date_to: str | None = None,
+    page: int | None = None,
+    per_page: int = 20,
+):
     try:
-        events = _get_events()
+        events = _filter_events_by_date(_get_events(), date_from, date_to)
         stats = compute_stats(events)
         installed = get_installed_skills()
         installed_names = {s.name for s in installed}
@@ -107,6 +126,9 @@ def api_skills():
                     "projects": {},
                     "installed": True,
                 })
+        if page is not None:
+            start = (page - 1) * per_page
+            return {"total": len(result), "page": page, "per_page": per_page, "skills": result[start:start + per_page]}
         return result
     except Exception as e:
         logger.error("Skills error: %s", e)
@@ -124,9 +146,9 @@ def api_skill_detail(skill_name: str):
 
 
 @app.get("/api/timeline")
-def api_timeline(skill: str | None = None):
+def api_timeline(skill: str | None = None, date_from: str | None = None, date_to: str | None = None):
     try:
-        events = _get_events()
+        events = _filter_events_by_date(_get_events(), date_from, date_to)
         if skill:
             return compute_skill_detail(events, skill).get("timeline", {})
         return compute_timeline(events)
@@ -215,3 +237,18 @@ def index():
 
 
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
+
+
+def cli():
+    import argparse
+    import uvicorn
+    parser = argparse.ArgumentParser(description="Skill Analytics Dashboard")
+    parser.add_argument("--host", default="0.0.0.0", help="Bind host (default: 0.0.0.0)")
+    parser.add_argument("--port", type=int, default=8000, help="Bind port (default: 8000)")
+    parser.add_argument("--reload", action="store_true", help="Enable auto-reload")
+    args = parser.parse_args()
+    uvicorn.run("main:app", host=args.host, port=args.port, reload=args.reload)
+
+
+if __name__ == "__main__":
+    cli()
